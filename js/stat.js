@@ -25,17 +25,17 @@ function avvia(){
           services:{ga:{label:'Google Analytics'},clarity:{label:'Microsoft Clarity'}}}},
       language:{default:'it',translations:{it:{
         consentModal:{label:'Consenso sui cookie',title:'Consenso sui cookie',
-          description:'Utilizziamo i cookie per far funzionare questo sito e capire come viene utilizzato. I cookie analitici si attivano solo con il tuo consenso.',
+          description:'Usiamo i cookie per far funzionare il sito e capire come viene usato. I cookie per le statistiche si attivano solo se li accetti.',
           acceptAllBtn:'Accetta tutto',acceptNecessaryBtn:'Rifiuta tutto',showPreferencesBtn:'Gestisci preferenze',
           footer:'<a href="/privacy/">Informativa sulla privacy</a>'},
-        preferencesModal:{title:'Centro preferenze per il consenso',acceptAllBtn:'Accetta tutto',acceptNecessaryBtn:'Rifiuta tutto',savePreferencesBtn:'Salva le preferenze',closeIconLabel:'Chiudi la finestra',serviceCounterLabel:'Servizi',
-          sections:[{title:'Utilizzo dei cookie',description:'Utilizziamo i cookie per far funzionare questo sito e migliorare la tua esperienza. Qui sotto puoi scegliere quali categorie consentire e modificare la tua scelta in qualsiasi momento. Per maggiori dettagli, leggi la nostra <a href="/privacy/" class="cc__link">Informativa sulla privacy</a>.'},
-            {title:'Cookie strettamente necessari <span class="pm__badge">Sempre attivi</span>',description:'Questi cookie sono indispensabili per il corretto funzionamento del sito, ad esempio per ricordare il tema scelto e le tue preferenze sui cookie. Non possono essere disattivati.',linkedCategory:'necessary'},
-            {title:'Cookie analitici',description:'Questi cookie raccolgono informazioni su come i visitatori utilizzano il sito, come le pagine visitate e il tempo trascorso su di esse, per aiutarci a migliorarlo.',linkedCategory:'analytics',
+        preferencesModal:{title:'Preferenze sui cookie',acceptAllBtn:'Accetta tutto',acceptNecessaryBtn:'Rifiuta tutto',savePreferencesBtn:'Salva le preferenze',closeIconLabel:'Chiudi la finestra',serviceCounterLabel:'Servizi',
+          sections:[{title:'Come usiamo i cookie',description:'Usiamo i cookie per far funzionare il sito e capire come viene usato. Qui sotto scegli quali attivare, e puoi cambiare idea quando vuoi. I dettagli sono nell\'<a href="/privacy/" class="cc__link">Informativa sulla privacy</a>.'},
+            {title:'Cookie strettamente necessari <span class="pm__badge">Sempre attivi</span>',description:'Servono a far funzionare il sito, per esempio a ricordare il tema scelto e la tua scelta sui cookie. Non si possono disattivare.',linkedCategory:'necessary'},
+            {title:'Cookie analitici',description:'Ci dicono come viene usato il sito, per esempio quali pagine vengono viste e per quanto tempo. Ci servono per migliorarlo.',linkedCategory:'analytics',
               cookieTable:{headers:{name:'Nome',service:'Servizio',description:'Descrizione',exp:'Durata'},body:[
                 {name:'_ga, _ga_*',service:'Google Analytics',description:'Distingue i visitatori e le visite',exp:'fino a 2 anni'},
                 {name:'_clck, _clsk',service:'Microsoft Clarity',description:'Collega le pagine della stessa visita',exp:'da 1 giorno a 1 anno'}]}},
-            {title:'Ulteriori informazioni',description:'Per qualsiasi domanda sulla nostra politica sui cookie o sulle tue scelte, <a class="cc__link" href="mailto:info@comparaoffertelucegas.it">contattaci</a>.'}]}}}}
+            {title:'Altre informazioni',description:'Per domande sui cookie o sulle tue scelte <a class="cc__link" href="mailto:info@comparaoffertelucegas.it">scrivici</a>.'}]}}}}
     });
     var f=d.querySelector('footer .wrap')||d.querySelector('footer');if(f&&!d.getElementById('ckl')){var p=d.createElement('p');p.style.margin='8px 0 0';p.innerHTML='<a href="#" id="ckl" data-cc="show-preferencesModal">Preferenze cookie</a>';f.appendChild(p);
       d.getElementById('ckl').addEventListener('click',function(e){e.preventDefault();w.CookieConsent.showPreferences()})}

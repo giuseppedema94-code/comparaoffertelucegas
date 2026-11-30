@@ -228,7 +228,7 @@ corpo = testata("/luce-e-gas/", "Offerte luce e gas insieme: pacchetti a confron
                 "lg", "/img/geco-lg.svg")
 corpo += """<main class="wrap pg">
 <section class="claim" aria-label="In breve"><h1 class="cl-h h">Offerte luce e gas da <span id="clp">…</span><sup>*</sup> al mese.</h1>
-<p class="cl-s">Tutte le <strong id="clc">…</strong> offerte luce e gas del Portale ARERA, anche congiunte, sempre aggiornate.</p></section>
+<p class="cl-s">Tutte le <strong id="clc">…</strong> offerte luce e gas del Portale ARERA, anche congiunte, aggiornate due volte al giorno.</p></section>
 <section class="lgh">
 <div class="card lga"><h2 class="h">I tuoi consumi</h2>
 <div class="per" role="group" aria-label="Periodo del consumo"><button type="button" data-p="m" aria-pressed="true">Mensile</button><button type="button" data-p="b" aria-pressed="false">Bimestrale</button><button type="button" data-p="a" aria-pressed="false">Annuo</button></div>
@@ -309,7 +309,7 @@ corpo = testata("/internet/", "Offerte fibra e internet casa a confronto",
                 "net", "/img/geco-net.svg")
 corpo += f"""<main class="wrap pg">
 <section class="claim" aria-label="In breve"><h1 class="cl-h h">Offerte internet da {int(top)}&nbsp;€<sup>*</sup> al mese.</h1>
-<p class="cl-s">Tutte le <strong>{len(righe)}</strong> offerte fibra e FWA dei principali operatori, sempre aggiornate.</p></section>
+<p class="cl-s">Tutte le <strong>{len(righe)}</strong> offerte fibra e FWA dei principali operatori, con i prezzi letti ogni giorno.</p></section>
 <section class="card"><h2 class="h" style="margin:0 0 8px;font-size:22px">Internet casa, risparmia fino all'ultimo centesimo <span class="src" id="ncnt"></span></h2>
 <div class="flt" role="group" aria-label="Filtra"><button type="button" data-t="tutte" aria-pressed="true">Tutte</button><button type="button" data-t="ftth" aria-pressed="false">Fibra FTTH</button><button type="button" data-t="fwa" aria-pressed="false">FWA senza linea</button><label><input type="checkbox" id="noreg"> Nascondi offerte regionali</label></div>
 <input type="search" class="search" id="ns" placeholder="Cerca fornitore o offerta, es. Iliad" aria-label="Cerca fornitore o offerta" style="width:100%;margin:0 0 12px">
@@ -492,8 +492,8 @@ for slug, c, flt, qs, titolo, agg, testo in CLASSIFICHE:
     b, bm = righe[0]
     cons = "225 kWh di luce al mese, contatore da 3 kW, imposte e canone RAI inclusi" if c == "luce" else "90 Smc di gas al mese, imposte incluse"
     mese = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"][int(d["data_open_data"].split("-")[1]) - 1] + " " + d["data_open_data"][:4]
-    desc = (f"La più conveniente oggi è {b['v']} a {n2(bm)} al mese. {len(righe)} offerte {c} {agg} di {forn} fornitori "
-            f"dagli open data ARERA del {data}, ordinate per spesa. Nessuna registrazione, nessuna telefonata.")
+    desc = (f"{len(righe)} offerte {c} {agg} dai dati ARERA del {data}, ordinate per spesa. "
+            f"La più conveniente oggi: {b['v']}, {n2(bm)} al mese.")
     corpo = testata(f"/{slug}/", f"{titolo} {mese}: da {n2(bm)} al mese", desc, c, f"/img/geco-{c}.svg").replace("</style>", CSS_CL + "</style>", 1)
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": titolo, "numberOfItems": min(20, len(righe)),
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f'{o["v"]}, {o["n"]}'} for i, (o, _) in enumerate(righe[:20])]}
@@ -578,8 +578,8 @@ for slug, nome, nomi in FORNITORI:
                      + (f'<p class="src">Ci sono altre {len(r) - 12} offerte {c} {H.escape(nome)}: le trovi nel <a href="/?q={H.escape(nome.split(" ")[0].lower())}{"&c=gas" if c == "gas" else ""}">confronto completo</a>.</p>' if len(r) > 12 else "")
                      + "</section>")
     tit = f"Offerte {nome} luce e gas {mese}: prezzi e confronto"
-    desc = (f"Le offerte {nome} di oggi dagli open data ARERA: " + ", ".join(frasi) +
-            ". Prezzo, quota fissa, durata e penali, confrontati con tutto il mercato libero.")
+    desc = (f"Offerte {nome} di oggi (open data ARERA): " + ", ".join(frasi) +
+            ". Prezzo, quota fissa, durata e penali a confronto.")
     c0 = "luce" if per["luce"] else "gas"
     corpo = testata(f"/offerte-{slug}/", tit, desc, c0, f"/img/geco-{c0}.svg").replace("</style>", CSS_CL + "</style>", 1)
     faq = []
@@ -636,8 +636,8 @@ def _pot():
     righe = "".join(f"<tr><th>{str(k).replace('.', ',')} kW</th><td>+{n2(extra(k, 1800))}</td><td>+{n2(extra(k, 2700))}</td><td>+{n2(extra(k, 2700) / 12)}</td></tr>" for k in kws)
     e45 = extra(4.5, 2700)
     tit = "Contatore 3 kW o 4,5 kW: quanto costa di più in bolletta"
-    desc = (f"Passare da 3 a 4,5 kW costa circa {n0(e45)} l'anno in più in bolletta con 2.700 kWh di consumo, IVA inclusa. "
-            "Tabella per ogni potenza con le tariffe ARERA in vigore e calcolatore sui tuoi consumi.")
+    desc = (f"Passare da 3 a 4,5 kW costa circa {n0(e45)} l'anno in più con 2.700 kWh di consumo, IVA inclusa. "
+            "Tabella per ogni potenza e calcolo sui tuoi consumi.")
     faq = [("Quanto costa passare da 3 a 4,5 kW?", f"In bolletta circa {n0(e45)} l'anno in più con 2.700 kWh di consumo (IVA inclusa): {n2(qp * 1.5 * (1 + iva))} di quota potenza più le accise che oltre i 3 kW si pagano anche sui primi kWh. A questo si aggiunge una volta il contributo per l'aumento di potenza, che dipende dal distributore."),
            ("Perché oltre i 3 kW pago più accise?", "Per le abitazioni di residenza con potenza fino a 3 kW i primi 150 kWh al mese sono esenti da accisa. Sopra i 3 kW l'esenzione non spetta."),
            ("Quanto costa ogni kW in più?", f"La quota potenza ARERA vale {n2(qp)} per kW all'anno, {n2(qp * (1 + iva))} con l'IVA al 10%.")]
@@ -715,7 +715,7 @@ def _kwh():
           "function up2(){var k=+$('ck').value||0,n=+$('cn').value||0;$('cr').innerHTML='Un ciclo costa <strong>'+f(k*MB)+'</strong> ('+f(k*MM)+' con un\\'offerta media); con '+n+' cicli a settimana spendi '+f(k*MB*n*52)+' l\\'anno.'}"
           "$('ek').addEventListener('input',up);$('ck').addEventListener('input',up2);$('cn').addEventListener('input',up2);up();up2();") % (round(mb, 5), round(mm, 5))
     pagina("/consumo-elettrodomestici/", "Quanto costa un elettrodomestico in bolletta: calcolo dall'etichetta energetica",
-           f"Calcola quanto ti costano frigorifero, lavatrice o lavastoviglie: inserisci i kWh dell'etichetta energetica. Prezzo del kWh di oggi {n4e(mb)} tutto incluso, dati ARERA.",
+           f"Quanto ti costano frigorifero, lavatrice o lavastoviglie: inserisci i kWh dell'etichetta energetica. Oggi un kWh costa {n4e(mb)} tutto incluso (dati ARERA).",
            "Quanto costa un elettrodomestico in bolletta",
            f"Il consumo è scritto sull'etichetta energetica: in kWh all'anno per frigoriferi e congelatori, in kWh ogni 100 cicli per lavatrici e lavastoviglie. Moltiplicato per il prezzo del kWh di oggi, <strong>{n4e(mb)}</strong> tutto incluso con l'offerta più conveniente, dà il costo in bolletta.",
            '<section class="card"><h2 class="h" style="margin:0 0 8px;font-size:22px">Frigorifero, congelatore, TV</h2>'
@@ -772,8 +772,8 @@ def _home():
     mesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
     mese = mesi[int(d["data_open_data"].split("-")[1]) - 1] + " " + d["data_open_data"][:4]
     t = f"Offerte luce e gas {mese}: le più convenienti di oggi, da {n2(m)} al mese"
-    ds = (f"Offerte luce e gas di oggi dagli open data ARERA: la luce più conveniente è {o['v']} a {n2(m)} al mese. "
-          "Spesa, prezzo, quota fissa e scadenza. Nessuna registrazione, nessuna telefonata.")
+    ds = (f"Offerte luce e gas dagli open data ARERA: oggi la luce più conveniente è {o['v']} a {n2(m)} al mese. "
+          "Spesa, quota fissa e scadenza, senza registrazione.")
     p = R / "index.html"; s = p.read_text(encoding="utf-8")
     s = re.sub(r"<title>.*?</title>", f"<title>{H.escape(t, quote=False)}</title>", s, count=1)
     for k in ('name="description"', 'property="og:description"'):
