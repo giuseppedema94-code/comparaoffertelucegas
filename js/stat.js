@@ -42,3 +42,8 @@ function avvia(){
   })}
 if(CFG.ga||CFG.clarity){if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',avvia);else avvia()}
 })();
+/* Link di affiliazione (Awin, publisher 3166616): al clic il link al fornitore passa dal tracciamento Awin. La classifica non cambia. */
+(function(){var AFF={'octopusenergy.it':69316},ID=3166616;
+function wrap(a){if(a.dataset.aff)return;try{var u=new URL(a.href),h=u.hostname.replace(/^www\./,''),m=AFF[h];if(!m)return;
+a.dataset.aff=1;a.dataset.u=1;a.rel='sponsored nofollow noopener';a.href='https://www.awin1.com/cread.php?awinmid='+m+'&awinaffid='+ID+'&ued='+encodeURIComponent(u.href)}catch(_){}}
+['click','auxclick','contextmenu'].forEach(function(ev){document.addEventListener(ev,function(e){var a=e.target.closest&&e.target.closest('a[href^="http"]');if(a)wrap(a)},true)})})();
