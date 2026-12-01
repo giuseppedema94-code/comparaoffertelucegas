@@ -1,7 +1,9 @@
 """Scarica gli open data del Portale Offerte tramite il relay a Milano (Google Cloud Run)
 e li salva in grezzi/AAAAMMGG/*.gz, nel formato letto da aggiorna.py.
-Variabili d'ambiente: RELAY_URL, RELAY_KEY."""
-import gzip, os, re, sys, urllib.parse, urllib.request
+Variabili d'ambiente: RELAY_URL, RELAY_KEY.
+La cartella grezzi resta nella cache di GitHub Actions: se i file del giorno ci sono gia
+non li riscarica (il relay costa per ogni MB in uscita, l'obiettivo e spesa 0)."""
+import gzip, os, re, shutil, sys, urllib.parse, urllib.request
 from pathlib import Path
 
 URL, KEY = os.environ["RELAY_URL"].rstrip("/"), os.environ["RELAY_KEY"]
@@ -33,7 +35,15 @@ for nome, schema in SCHEMI.items():
             break
 if len(trovati) < len(SCHEMI):
     sys.exit(f"File mancanti sulla pagina Open Data: {set(SCHEMI) - set(trovati)}")
-dest = Path(sys.argv[1] if len(sys.argv) > 1 else "grezzi") / data
+radice = Path(sys.argv[1] if len(sys.argv) > 1 else "grezzi")
+dest = radice / data
+if all((dest / f"{nome}.gz").is_file() and (dest / f"{nome}.gz").stat().st_size > 0 for nome in trovati):
+    print("Open data del", data, "gia in cache: nessun download")
+    sys.exit(0)
+if radice.is_dir():  # tiene in cache solo il giorno corrente
+    for vecchio in radice.iterdir():
+        if vecchio.is_dir() and vecchio.name != data:
+            shutil.rmtree(vecchio)
 dest.mkdir(parents=True, exist_ok=True)
 for nome, p in trovati.items():
     (dest / f"{nome}.gz").write_bytes(relay(p))

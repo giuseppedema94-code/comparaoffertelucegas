@@ -29,6 +29,12 @@ jobs:
           python-version: "3.12"
       - name: Dipendenze
         run: pip install "git+https://github.com/marcopa84/PortaleOfferteEnergiaMCP"
+      - name: Cache open data (niente download se il file del giorno c'e gia)
+        uses: actions/cache@v4
+        with:
+          path: grezzi
+          key: po-grezzi-${{ github.run_id }}
+          restore-keys: po-grezzi-
       - name: Scarica open data (relay Milano)
         env:
           RELAY_URL: ${{ secrets.RELAY_URL }}
