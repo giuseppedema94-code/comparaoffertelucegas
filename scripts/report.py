@@ -1,6 +1,6 @@
 """Riepilogo quotidiano via mail: GoatCounter + Clarity (+ Google Analytics se configurato).
 Segreti richiesti: GC_TOKEN, MAIL_USER, MAIL_PASSWORD (casella Aruba del sito). Facoltativi: CLARITY_TOKEN, GA_PROPERTY, GA_KEY (JSON account di servizio)."""
-import datetime as dt, json, os, smtplib, ssl, urllib.parse, urllib.request
+import datetime as dt, json, os, smtplib, ssl, urllib.error, urllib.parse, urllib.request
 from email.mime.text import MIMEText
 from zoneinfo import ZoneInfo
 
@@ -13,8 +13,13 @@ E_ = os.environ.get
 def get(url, tok, **q):
     req = urllib.request.Request(url + ("?" + urllib.parse.urlencode(q) if q else ""),
                                  headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json", "User-Agent": "report"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        # nel riepilogo serve il motivo, non solo il codice
+        corpo = e.read().decode("utf-8", "replace")[:200].strip()
+        raise RuntimeError(f"HTTP {e.code} su {urllib.parse.urlparse(url).path}: {corpo}") from None
 
 
 def n(x):
