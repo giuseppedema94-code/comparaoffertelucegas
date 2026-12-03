@@ -779,6 +779,20 @@ def _home():
     for k in ('name="description"', 'property="og:description"'):
         s = re.sub(r'(<meta ' + k + r' content=")[^"]*', lambda mm: mm.group(1) + H.escape(ds), s, count=1)
     s = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda mm: mm.group(1) + H.escape(t), s, count=1)
+    # Riepilogo in HTML statico: chi legge il sito senza JavaScript (ChatGPT, Perplexity, motori) vede i prezzi del giorno
+    dg = DATI["gas"]; yg = TIPO_Y["gas"]
+    okg = [x for x in dg["offerte"] if x.get("ok", True) and x.get("s") is not None
+           and (x.get("min") is None or yg >= x["min"]) and (x.get("max") is None or yg <= x["max"])]
+    gas = ""
+    if okg:
+        og, mg = min(((x, spesa(x, "gas", dg["reg"])) for x in okg), key=lambda x: x[1])
+        gas = f" Per il gas la più economica è <strong>{H.escape(og['v'])}</strong> a {n2(mg)} al mese."
+    gg = d["data_open_data"].split("-")
+    mig = lambda v: f"{v:,}".replace(",", ".")
+    br = (f"Oggi, {gg[2]}/{gg[1]}/{gg[0]}, l'offerta luce più economica è <strong>{H.escape(o['v'])}</strong> "
+          f"a {n2(m)} al mese.{gas} Confrontiamo {mig(len(ok) + len(okg))} offerte dagli open data ARERA, "
+          f"con spesa stimata su {mig(TIPO_Y['luce'])} kWh e {mig(TIPO_Y['gas'])} Smc l'anno, tasse incluse.")
+    s = re.sub(r'(<p class="breve" id="breve">).*?(</p>)', lambda mm: mm.group(1) + br + mm.group(2), s, count=1)
     p.write_text(s, encoding="utf-8")
     print("home:", t)
 _home()
