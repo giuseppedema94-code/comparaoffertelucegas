@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://www.googletagmanager.com https://*.clarity.ms 'sha256-RqYb+PmVLBpI1wp8ZiR3rABcA2WzSVYUDWJYmzfOdm0=' 'sha256-D4dkmne/2i7KU7mqpacfFZ9McuXFaoWbceLefxzmDII='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; connect-src 'self' https://*.goatcounter.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://www.googletagmanager.com https://*.clarity.ms 'sha256-RqYb+PmVLBpI1wp8ZiR3rABcA2WzSVYUDWJYmzfOdm0=' 'sha256-IdSrfp2Wgagk7ECv2eLUIE1W3NgQDEnnwylX7aymUlU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; connect-src 'self' https://*.goatcounter.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-adsense-account" content="ca-pub-1199141407956658">
@@ -338,7 +338,7 @@ html,button,a,input,select,label{touch-action:manipulation}
 <div class="opts">
 <label><input type="checkbox" id="onp"> Senza penale di uscita</label>
 <label id="ovdw"><input type="checkbox" id="ovd"> Energia verde</label>
-<label><input type="checkbox" id="ofn"> Solo fornitori certificati</label>
+<label><input type="checkbox" id="ofn" checked> Solo fornitori certificati</label>
 </div>
 <div class="prio" id="prio" hidden><strong>Quanto conta per te?</strong>
 <div class="pre" role="group" aria-label="Priorità pronte"><button type="button" class="chip" data-pre="5220">Equilibrato</button><button type="button" class="chip" data-pre="3520">Prezzo bloccato</button><button type="button" class="chip" data-pre="3115" id="prev">Energia verde</button></div>
@@ -390,7 +390,7 @@ html,button,a,input,select,label{touch-action:manipulation}
 
 <script>
 (function(){
-var S={c:'luce',per:'m',rai:true,kw:3,q:{luce:125,gas:40},f:'tutte',np:false,uno:false,vd:false,st:0,w:[5,2,2,0],s:'',lim:50,data:{},k:'m',dir:1,cmp:[]};
+var S={c:'luce',per:'m',rai:true,kw:3,q:{luce:125,gas:40},f:'tutte',np:false,uno:false,vd:false,fn:true,st:0,w:[5,2,2,0],s:'',lim:50,data:{},k:'m',dir:1,cmp:[]};
 var RAI=90,RAIM=9;
 function ANNO(m){return m*12-(S.c==='luce'&&S.rai?RAIM*12-RAI:0)}
 var CFG={luce:{u:'kWh',step:10,max:3000,q:'Consumo mensile'},
@@ -492,7 +492,7 @@ function render(){
   var d=S.data[S.c],all=compute();
   if(!all){$('tbl').innerHTML='';return}
   S.mia=miaM();
-  var valid=all.filter(function(x){return x.o.ok!==false});
+  var valid=all.filter(function(x){return x.o.ok!==false&&(!S.fn||x.o.fn)});
   var best=valid[0]||all[0],med=valid[Math.floor(valid.length/2)]||best;
   $('bk').textContent='N°1 oggi su '+all.length.toLocaleString('it-IT')+' offerte';
   $('bt').textContent=best.o.t==='f'?'Prezzo fisso':'Prezzo variabile';
@@ -553,7 +553,7 @@ function render(){
   cbar();urlSync();
 }
 function urlSync(){var p=new URLSearchParams(),l=S.c==='luce',q=Math.round(S.q[S.c]);if(!l)p.set('c','gas');if(q!==(l?125:40))p.set(l?'kwh':'smc',q);
-  if(l&&S.kw!==3)p.set('kw',S.kw);if(l&&!S.rai)p.set('rai','0');if(S.per!=='m')p.set('per',S.per);if(S.f!=='tutte')p.set('f',S.f);if(S.np)p.set('np','1');if(l&&S.vd)p.set('vd','1');if(S.fn)p.set('fn','1');
+  if(l&&S.kw!==3)p.set('kw',S.kw);if(l&&!S.rai)p.set('rai','0');if(S.per!=='m')p.set('per',S.per);if(S.f!=='tutte')p.set('f',S.f);if(S.np)p.set('np','1');if(l&&S.vd)p.set('vd','1');if(!S.fn)p.set('fn','0');
   if(S.k!=='m')p.set('ord',S.k);if(S.k==='pr')p.set('w',S.w.join(''));if(S.s.trim())p.set('q',S.s.trim());
   var t=p.toString();try{history.replaceState(null,'',location.pathname+(t?'?'+t:''))}catch(e){}}
 function findX(id){var a=compute()||[];for(var i=0;i<a.length;i++)if(a[i].o.id===id)return a[i];return null}
@@ -644,7 +644,7 @@ try{var P=new URLSearchParams(location.search),g=function(k){return P.get(k)},n=
   if(g('c')==='gas')C0='gas';var v;if(v=n('kwh',3000))S.q.luce=v;if(v=n('smc',1000))S.q.gas=v;
   if((v=n('kw',10))&&[1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,7,8,9,10].indexOf(v)>=0){S.kw=v;$('kw').value=String(v)}
   if(g('rai')==='0'){S.rai=false;$('rai').checked=false}if(g('per')==='a'||g('per')==='b')S.per=g('per');
-  if(['f','v','b'].indexOf(g('f'))>=0)S.f=g('f');if(g('np')==='1')S.np=$('onp').checked=true;if(g('vd')==='1')S.vd=$('ovd').checked=true;if(g('fn')==='1')S.fn=$('ofn').checked=true;
+  if(['f','v','b'].indexOf(g('f'))>=0)S.f=g('f');if(g('np')==='1')S.np=$('onp').checked=true;if(g('vd')==='1')S.vd=$('ovd').checked=true;if(g('fn')==='0')S.fn=$('ofn').checked=false;
   if(['p','fx','pr'].indexOf(g('ord'))>=0)S.k=g('ord');if(/^[0-5]{4}$/.test(g('w')||''))S.w=g('w').split('').map(Number);
   if(g('q')){S.s=g('q').slice(0,60);$('search').value=S.s}}catch(e){}
 setC(C0);load('gas');
