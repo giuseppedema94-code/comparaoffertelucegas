@@ -393,11 +393,11 @@
 "px": 192
 },
 "dolomitienergia.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 48
 },
 "domestikaenergia.com": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 32
 },
 "dominoenergia.it": {
@@ -433,11 +433,11 @@
 "px": 256
 },
 "edisonenergia.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 48
 },
 "egoenergia.com": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "egogreen.it": {
@@ -700,7 +700,7 @@
 "px": 292
 },
 "estiaenergie.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 32
 },
 "estra.it": {
@@ -749,7 +749,7 @@
 "px": 500
 },
 "fonteenergia.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "fontel.it": {
@@ -785,7 +785,7 @@
 "px": 300
 },
 "futuraenergie.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "futurapower.it": {
@@ -809,7 +809,7 @@
 "px": 192
 },
 "gasway.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 50
 },
 "gaxaenergia.it": {
@@ -858,7 +858,7 @@
 "px": 200
 },
 "globalpowerplus.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "goldenergy.it": {
@@ -898,7 +898,7 @@
 "px": 256
 },
 "ideaenergia.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 55
 },
 "iliad.it": {
@@ -911,7 +911,7 @@
 "px": 357
 },
 "ilportaleofferte.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "in-energy.it": {
@@ -959,7 +959,7 @@
 "px": 192
 },
 "italygreenpower.com": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 32
 },
 "jpower.it": {
@@ -987,7 +987,7 @@
 "px": 209
 },
 "libarnagas.com": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "linkem.com": {
@@ -1043,7 +1043,7 @@
 "px": 192
 },
 "marche.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "mariglianoenergia.it": {
@@ -1206,7 +1206,7 @@
 "px": 180
 },
 "ondapiu.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 32
 },
 "onepowercompany.it": {
@@ -1246,7 +1246,7 @@
 "px": 247
 },
 "pentacom.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 64
 },
 "pianetafibra.it": {
@@ -1306,7 +1306,7 @@
 "px": 256
 },
 "ppd-italia.com": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 48
 },
 "primeenergy.it": {
@@ -1374,7 +1374,7 @@
 "px": 192
 },
 "sanderenergia.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "segnoverde.it": {
@@ -1487,7 +1487,7 @@
 "px": 150
 },
 "sorgentegasepower.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 80
 },
 "sprintenergy.it": {
@@ -1503,7 +1503,7 @@
 "px": 192
 },
 "svevendita.com": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "switchlucegas.it": {
@@ -1524,6 +1524,10 @@
 },
 "tim.it": {
 "data": "2026-11-23",
+"px": 192
+},
+"tinyurl.com": {
+"data": "2026-12-21",
 "px": 192
 },
 "tirreniaenergia.it": {
@@ -1595,7 +1599,7 @@
 "px": 256
 },
 "utilita4u.com": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 32
 },
 "valchiavennaenergie.it": {
@@ -1672,7 +1676,7 @@
 "px": 32
 },
 "yesenergy.it": {
-"data": "2026-12-14",
+"data": "2026-12-21",
 "px": 0
 },
 "youandme.srl": {
