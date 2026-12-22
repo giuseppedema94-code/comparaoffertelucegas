@@ -601,6 +601,10 @@
 "data": "2026-11-23",
 "px": 200
 },
+"energy-light.it": {
+"data": "2026-12-22",
+"px": 192
+},
 "energy4u.it": {
 "data": "2026-11-23",
 "px": 256
@@ -1386,7 +1390,7 @@
 "px": 192
 },
 "semenergia.it": {
-"data": "2026-12-15",
+"data": "2026-12-22",
 "px": 48
 },
 "semplicegaseluce.it": {
@@ -1406,7 +1410,7 @@
 "px": 192
 },
 "serviceict.it": {
-"data": "2026-12-15",
+"data": "2026-12-22",
 "px": 0
 },
 "servizioelettricopugliese.it": {
