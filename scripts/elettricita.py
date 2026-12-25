@@ -12,8 +12,31 @@ def get(s, e):
     with urllib.request.urlopen(URL.format(s=s, e=e), timeout=60) as r:
         return json.load(r)
 
+SMARD = "https://www.smard.de/app/chart_data/255/DE/"  # 255 = prezzo del giorno prima, Italia Nord
+
+
+def get_smard(inizio):
+    """Riserva se Energy-Charts non risponde: stessa serie dalla fonte originale (SMARD, CC BY 4.0), a blocchi settimanali."""
+    def j(u):
+        with urllib.request.urlopen(urllib.request.Request(SMARD + u, headers={"User-Agent": "comparaoffertelucegas.it"}), timeout=60) as r:
+            return json.load(r)
+    da = dt.datetime.combine(inizio, dt.time(), TZ).timestamp() * 1000
+    punti = {}
+    for t in j("index_hour.json")["timestamps"]:
+        if t >= da - 8 * 86400000:
+            for x, v in j(f"255_DE_hour_{t}.json")["series"]:
+                if x >= da:
+                    punti[x // 1000] = v
+    return {"license_info": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
+            "unix_seconds": sorted(punti), "price": [punti[k] for k in sorted(punti)]}
+
+
 oggi = dt.datetime.now(TZ).date()
-d = get((oggi - dt.timedelta(days=120)).isoformat(), (oggi + dt.timedelta(days=1)).isoformat())
+try:
+    d = get((oggi - dt.timedelta(days=120)).isoformat(), (oggi + dt.timedelta(days=1)).isoformat())
+except Exception as e:
+    print("Energy-Charts non risponde:", e, "- uso SMARD")
+    d = get_smard(oggi - dt.timedelta(days=120))
 lic = d.get("license_info", "")
 if "CC BY" not in lic:
     print("Licenza non CC BY:", lic); sys.exit(1)

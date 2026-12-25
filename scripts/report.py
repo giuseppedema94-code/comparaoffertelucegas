@@ -120,6 +120,24 @@ if GOOGLE:
             r.raise_for_status()
             return r.json().get("rows", [])
 
+        def indicizzazione(ses, nome, prop, tetto=60):
+            """Stato su Google delle prime pagine della sitemap (URL Inspection API, sola lettura)."""
+            import re
+            req = urllib.request.Request(f"https://{nome}/sitemap.xml", headers={"User-Agent": "report"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                urls = re.findall(r"<loc>([^<]+)</loc>", r.read().decode())[:tetto]
+            stati = {}
+            for u in urls:
+                r = ses.post("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+                             json={"inspectionUrl": u, "siteUrl": prop, "languageCode": "it"}, timeout=60)
+                r.raise_for_status()
+                x = r.json()["inspectionResult"].get("indexStatusResult", {})
+                stati.setdefault((x.get("verdict") == "PASS", x.get("coverageState", "?")), []).append(
+                    (u.split("/", 3)[-1] or "home") + " " + (x.get("lastCrawlTime") or "mai")[:10])
+            ok = sum(len(v) for k, v in stati.items() if k[0])
+            return (f"<p>Indicizzate <b>{ok}</b> pagine su {len(urls)} controllate.</p>"
+                    + "".join(f"<p>{k[1]} ({len(v)}): {', '.join(v)}</p>" for k, v in stati.items()))
+
         for nome, prop in SITI:
             try:
                 a = q(prop, fine - dt.timedelta(days=6), fine)
@@ -139,6 +157,12 @@ if GOOGLE:
                 if pag:
                     txt += ("<p>Pagine con più impressioni: "
                             + ", ".join(f"{r['keys'][0].split('/', 3)[-1] or 'home'} ({n(int(r['impressions']))}, {int(r['clicks'])} clic, {r['position']:.0f}ª)" for r in pag) + ".</p>")
+                # il lunedì (e nelle prove): quali pagine della sitemap sono su Google
+                if oggi.weekday() == 0 or E_("SOLO_STAMPA"):
+                    try:
+                        txt += indicizzazione(ses, nome, prop)
+                    except Exception as e:
+                        txt += f"<p style='color:#a33'>Indicizzazione non letta: {e}</p>"
                 sezioni[nome] = txt
             except Exception as e:
                 sezioni[nome] = f"<p style='color:#a33'>Search Console non letto: {e}</p>"
