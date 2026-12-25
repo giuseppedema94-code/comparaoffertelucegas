@@ -9,6 +9,9 @@
 - Classifiche per tipo di offerta: [luce a prezzo fisso](https://comparaoffertelucegas.it/offerte-luce-prezzo-fisso/), [luce variabile](https://comparaoffertelucegas.it/offerte-luce-variabili/), [luce senza penale](https://comparaoffertelucegas.it/offerte-luce-senza-penale/), [luce con energia verde](https://comparaoffertelucegas.it/offerte-luce-energia-verde/), [luce PLACET](https://comparaoffertelucegas.it/offerte-luce-placet/), [gas a prezzo fisso](https://comparaoffertelucegas.it/offerte-gas-prezzo-fisso/), [gas variabile](https://comparaoffertelucegas.it/offerte-gas-variabili/), [gas senza penale](https://comparaoffertelucegas.it/offerte-gas-senza-penale/), [gas PLACET](https://comparaoffertelucegas.it/offerte-gas-placet/).
 - [PUN oggi](https://comparaoffertelucegas.it/prezzo-energia-oggi/): prezzo dell'energia elettrica di oggi e domani, ora per ora.
 - [PSV](https://comparaoffertelucegas.it/psv/): prezzo mensile del gas all'ingrosso.
+- [Andamento dei prezzi](https://comparaoffertelucegas.it/andamento-prezzi/): spesa mediana e soglia del 10% più economico delle offerte luce e gas, giorno per giorno dal 23 novembre 2026.
+- [Come calcoliamo la spesa](https://comparaoffertelucegas.it/come-calcoliamo/): fonti, voci del calcolo, offerte escluse, affiliazioni.
+- Calcoli: [bolletta luce](https://comparaoffertelucegas.it/calcolo-bolletta-luce/), [costo del kWh](https://comparaoffertelucegas.it/costo-kwh/), [elettrodomestici](https://comparaoffertelucegas.it/consumo-elettrodomestici/), [potenza del contatore](https://comparaoffertelucegas.it/potenza-contatore/).
 
 ## Contatti
 info@comparaoffertelucegas.it

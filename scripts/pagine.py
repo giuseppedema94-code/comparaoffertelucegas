@@ -365,12 +365,13 @@ CSS_CL = """.tg-g{background:#D1FAE5;color:#065F46}.tg-p{background:#E7E9E4;colo
 .intro{font-size:16.5px;line-height:1.55;color:var(--ink2);max-width:72ch;margin:6px 0 0}.intro strong{color:var(--ink)}
 .cta1{display:inline-flex;margin-top:14px;background:var(--accbg);color:#14161A;font:800 15px 'Schibsted Grotesk',sans-serif;padding:13px 18px;border-radius:12px;text-decoration:none}
 html[data-c=gas] .cta1{color:#fff}.cta1{width:max-content;max-width:100%;align-self:flex-start}.cta1+.card{margin-top:16px}.cta1:hover{filter:brightness(.94)}
+.pg .card{min-width:0;max-width:100%}.pg .scroll{overflow-x:auto;max-width:100%}.pg .itab td{white-space:nowrap}
 .altre{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.altre a{border:1px solid var(--bd);border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none}.altre a:hover{border-color:var(--ink)}
 """
 
 
-def spesa(o, c, reg):
-    y = TIPO_Y[c]
+def spesa(o, c, reg, y=None):
+    y = TIPO_Y[c] if y is None else y
     if c == "luce":
         m = y / 12
         e = min(m, 150) if m <= 220 else max(0, 150 - (m - 220))
@@ -551,10 +552,65 @@ def _valide(c):
 
 
 _TUTTE = {c: _valide(c) for c in ("luce", "gas")}
-_fatti = []
+_fatti, _vuoti = [], []
+_attivi = {s for s, _, nn in FORNITORI if any(x[0]["v"] in nn for c in ("luce", "gas") for x in _TUTTE[c])}
+PROFILI = [("Una persona", 1500, 480), ("Coppia", 2220, 900), ("Famiglia di 4", 3240, 1380)]  # kWh e Smc l'anno, come i pulsanti del comparatore
+
+
+def _mercato(c, y):
+    d = DATI[c]
+    return sorted(((o, spesa(o, c, d["reg"], y)) for o in d["offerte"] if o.get("ok", True) and o.get("s") is not None
+                   and (o.get("min") is None or y >= o["min"]) and (o.get("max") is None or y <= o["max"])), key=lambda x: x[1])
+
+
+_MERC = {(c, y): _mercato(c, y) for _, yl, yg in PROFILI for c, y in (("luce", yl), ("gas", yg))}
+
+
+def _rispetto_al_mercato(nome, nomi, per):
+    """Confronto del fornitore con tutto il mercato a tre consumi diversi, più cosa c'è nel suo listino."""
+    righe, frasi = "", []
+    for c in ("luce", "gas"):
+        if not per[c]:
+            continue
+        for prof, yl, yg in PROFILI:
+            y = yl if c == "luce" else yg
+            tutte = _MERC[(c, y)]
+            mia = next(((i, x) for i, x in enumerate(tutte) if x[0]["v"] in nomi), None)
+            if not mia:
+                continue
+            i, (o, m) = mia
+            best = tutte[0][1]
+            righe += (f'<tr><th>{c.capitalize()}, {prof.lower()} ({n0(y).replace(" €", "")} {U[c]}/anno)</th><td style="white-space:normal">{H.escape(o["n"])}</td><td>{n2(m)}</td>'
+                      f'<td>{"la più bassa" if i == 0 else "+" + n2((m - best) * 12)}</td><td>{i + 1}° su {n0(len(tutte)).replace(" €", "")}</td></tr>')
+        r = [x[0] for x in per[c]]
+        fissi = [o for o in r if o["t"] == "f"]
+        pen = sum(1 for o in r if o.get("pen"))
+        med = _TUTTE[c][len(_TUTTE[c]) // 2][1]
+        dm = (per[c][0][1] - med) * 12
+        t = f"Nel listino {c} " + (f"c'è una sola offerta, a prezzo {'fisso' if fissi else 'variabile'}" if len(r) == 1 else f"ci sono {len(r)} offerte: {len(fissi)} a prezzo fisso e {len(r) - len(fissi)} a prezzo variabile")
+        t += (f"; {'una prevede' if pen == 1 else f'{pen} prevedono'} un costo se esci prima della scadenza." if pen else "; nessuna scheda segnala penali di uscita.")
+        t += f" La più economica costa {n0(abs(dm))} l'anno {'in meno' if dm < 0 else 'in più'} dell'offerta {c} che sta a metà classifica." if abs(dm) >= 1 else ""
+        frasi.append(t)
+    if not righe:
+        return ""
+    return (f'<section class="card"><h2 class="h" style="margin:0 0 8px;font-size:22px">{H.escape(nome)} rispetto al mercato</h2>'
+            + "".join(f'<p class="intro">{H.escape(t)}</p>' for t in frasi)
+            + '<div class="scroll" tabindex="0"><table class="itab"><thead><tr><th>Consumo</th><th>Offerta più economica</th><th>Al mese</th><th>Differenza annua dalla prima</th><th>Posizione</th></tr></thead><tbody>'
+            + righe + '</tbody></table></div><p class="src">Imposte incluse; per la luce contatore da 3 kW e canone RAI. <a href="/come-calcoliamo/">Come calcoliamo la spesa</a></p></section>')
+
+
 for slug, nome, nomi in FORNITORI:
     per = {c: [x for x in _TUTTE[c] if x[0]["v"] in nomi] for c in ("luce", "gas")}
     if not per["luce"] and not per["gas"]:
+        # niente offerte oggi: la pagina non deve restare con i prezzi vecchi (e l'indirizzo esce dalla sitemap)
+        if (R / f"offerte-{slug}").exists():
+            _vuoti.append(f"/offerte-{slug}/")
+            corpo = testata(f"/offerte-{slug}/", f"Offerte {nome} luce e gas", f"Oggi negli open data ARERA non ci sono offerte {nome} per la casa. Le alternative degli altri fornitori, ordinate per spesa.", "luce", "/img/geco-luce.svg").replace("</style>", CSS_CL + "</style>", 1)
+            corpo += (f'<main class="wrap pg"><h1 class="h">Offerte {H.escape(nome)} luce e gas</h1>'
+                      f'<p class="intro">Oggi negli open data del Portale Offerte di ARERA non ci sono offerte {H.escape(nome)} per la casa che possiamo confrontare. Quando tornano, le trovi qui.</p>'
+                      '<a class="cta1" href="/">Guarda le offerte degli altri</a><section class="card txt"><h2 class="h">Altri fornitori</h2><div class="altre">'
+                      + "".join(f'<a href="/offerte-{s2}/">{H.escape(n2_)}</a>' for s2, n2_, _ in FORNITORI if s2 in _attivi) + "</div></section>\n")
+            scrivi(f"/offerte-{slug}/", corpo, "")
         continue
     d = DATI["luce"]
     data = "/".join(reversed(d["data_open_data"].split("-")))
@@ -577,7 +633,9 @@ for slug, nome, nomi in FORNITORI:
                      + "".join(scheda_en(x, i, bm, c) for i, x in enumerate(r[:12]))
                      + (f'<p class="src">Ci sono altre {len(r) - 12} offerte {c} {H.escape(nome)}: le trovi nel <a href="/?q={H.escape(nome.split(" ")[0].lower())}{"&c=gas" if c == "gas" else ""}">confronto completo</a>.</p>' if len(r) > 12 else "")
                      + "</section>")
-    tit = f"Offerte {nome} luce e gas {mese}: prezzi e confronto"
+    forn_ = " e ".join(c for c in ("luce", "gas") if per[c])
+    nome_t = nome if nome.lower().endswith("luce e gas") else f"{nome} {forn_}"
+    tit = f"Offerte {nome_t} {mese}: prezzi"
     desc = (f"Offerte {nome} di oggi (open data ARERA): " + ", ".join(frasi) +
             ". Prezzo, quota fissa, durata e penali a confronto.")
     c0 = "luce" if per["luce"] else "gas"
@@ -587,19 +645,25 @@ for slug, nome, nomi in FORNITORI:
         if per[c]:
             b, bm = per[c][0]
             faq.append((f"Qual è l'offerta {c} {nome} più conveniente oggi?", f"{b['n']}, con una spesa stimata di {n2(bm)} al mese (open data ARERA del {data})."))
-    faq.append((f"{nome} conviene?", f"Dipende dai consumi. Confronta le offerte {nome} con le altre del mercato libero inserendo i tuoi consumi nel comparatore: la classifica cambia ogni giorno."))
+    cf = []
+    for c in ("luce", "gas"):
+        if per[c]:
+            p_ = next(i for i, x in enumerate(_TUTTE[c]) if x[0]["v"] in nomi) + 1
+            cf.append(f"per {'la luce' if c == 'luce' else 'il gas'} la sua offerta più economica è {n0(p_).replace(' €', '')}ª su {n0(len(_TUTTE[c])).replace(' €', '')}"
+                      + (f" e costa {n0((per[c][0][1] - _TUTTE[c][0][1]) * 12)} l'anno più della prima" if p_ > 1 else ""))
+    faq.append((f"{nome} conviene?", f"Con consumi medi (2.700 kWh e 1.080 Smc l'anno), {'; '.join(cf)}. Con altri consumi la posizione cambia: inserisci i tuoi nel comparatore."))
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
                                                         {"@type": "ListItem", "position": 2, "name": "Fornitori", "item": BASE + "/fornitori/"},
                                                         {"@type": "ListItem", "position": 3, "name": nome, "item": BASE + f"/offerte-{slug}/"}]},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
     corpo = corpo.replace("</head>", '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>\n</head>", 1)
-    corpo += (f'<main class="wrap pg"><h1 class="h">Offerte {H.escape(nome)} luce e gas</h1>'
+    corpo += (f'<main class="wrap pg"><h1 class="h">Offerte {H.escape(nome_t)}</h1>'
               f'<p class="intro">Tutte le offerte {H.escape(nome)} pubblicate sul Portale Offerte di ARERA, con la spesa stimata e il confronto con gli altri fornitori. Dati del {data}.</p>'
-              f'<a class="cta1" href="/">Confronta con tutte le offerte</a>' + "".join(parti)
+              f'<a class="cta1" href="/">Confronta con tutte le offerte</a>' + "".join(parti) + _rispetto_al_mercato(nome, nomi, per)
               + '<section class="card txt"><h2 class="h">Domande frequenti</h2>' + "".join(f"<h3>{H.escape(q)}</h3><p>{H.escape(a)}</p>" for q, a in faq) + "</section>"
               + '<section class="card txt"><h2 class="h">Altri fornitori</h2><div class="altre">'
-              + "".join(f'<a href="/offerte-{s2}/">{H.escape(n2_)}</a>' for s2, n2_, _ in FORNITORI if s2 != slug) + "</div></section>\n")
+              + "".join(f'<a href="/offerte-{s2}/">{H.escape(n2_)}</a>' for s2, n2_, _ in FORNITORI if s2 != slug and s2 in _attivi) + "</div></section>\n")
     scrivi(f"/offerte-{slug}/", corpo, "")
     _fatti.append((slug, nome, per))
 
@@ -696,7 +760,7 @@ def _kwh():
     n4e = lambda v: f"{v:.3f}".replace(".", ",") + " €"
     fonte = f'<p class="src">Prezzi delle offerte dal Portale Offerte ARERA, tariffe di rete, oneri e accise ARERA in vigore. Dati del {data}. Abitazione di residenza, 3 kW, IVA 10%.</p>'
     # 1) costo kWh
-    pagina("/costo-kwh/", f"Costo kWh luce oggi: {n4e(mb)} tutto incluso con l'offerta più conveniente",
+    pagina("/costo-kwh/", f"Costo kWh luce oggi: {n4e(mb)} tutto incluso",
            f"Quanto costa oggi un kWh di luce, tasse comprese: {n4e(mb)} con l'offerta più conveniente, {n4e(mm)} con un'offerta nella media. Dati ARERA del {data}.",
            "Quanto costa un kWh di luce oggi",
            f"Ogni kWh che consumi in più costa oggi <strong>{n4e(mb)}</strong> con l'offerta più conveniente ({H.escape(best_o['v'])}) e <strong>{n4e(mm)}</strong> con un'offerta nella media del mercato, tutto compreso: energia, trasporto, oneri, accise e IVA.",
@@ -714,7 +778,7 @@ def _kwh():
           "function up(){var k=+$('ek').value||0;$('er').innerHTML='Con '+k.toLocaleString('it-IT')+' kWh l\\'anno spendi <strong>'+f(k*MB)+' l\\'anno</strong> con l\\'offerta più conveniente e '+f(k*MM)+' con un\\'offerta nella media ('+f(k*MB/12)+' – '+f(k*MM/12)+' al mese).'}"
           "function up2(){var k=+$('ck').value||0,n=+$('cn').value||0;$('cr').innerHTML='Un ciclo costa <strong>'+f(k*MB)+'</strong> ('+f(k*MM)+' con un\\'offerta media); con '+n+' cicli a settimana spendi '+f(k*MB*n*52)+' l\\'anno.'}"
           "$('ek').addEventListener('input',up);$('ck').addEventListener('input',up2);$('cn').addEventListener('input',up2);up();up2();") % (round(mb, 5), round(mm, 5))
-    pagina("/consumo-elettrodomestici/", "Quanto costa un elettrodomestico in bolletta: calcolo dall'etichetta energetica",
+    pagina("/consumo-elettrodomestici/", "Consumo elettrodomestici: quanto costano in bolletta",
            f"Quanto ti costano frigorifero, lavatrice o lavastoviglie: inserisci i kWh dell'etichetta energetica. Oggi un kWh costa {n4e(mb)} tutto incluso (dati ARERA).",
            "Quanto costa un elettrodomestico in bolletta",
            f"Il consumo è scritto sull'etichetta energetica: in kWh all'anno per frigoriferi e congelatori, in kWh ogni 100 cicli per lavatrici e lavastoviglie. Moltiplicato per il prezzo del kWh di oggi, <strong>{n4e(mb)}</strong> tutto incluso con l'offerta più conveniente, dà il costo in bolletta.",
@@ -753,14 +817,6 @@ def _kwh():
 _kwh()
 
 
-# ---------- sitemap con data di aggiornamento ----------
-_oggi = _dt.date.today().isoformat()
-_sm = (R / "sitemap.xml").read_text(encoding="utf-8")
-_sm = re.sub(r"\s*<lastmod>[^<]*</lastmod>", "", _sm)
-_sm = re.sub(r"(<loc>[^<]*</loc>)", r"\1<lastmod>" + _oggi + "</lastmod>", _sm)
-(R / "sitemap.xml").write_text(_sm, encoding="utf-8")
-
-
 # --- Titolo e descrizione della home con mese e offerta luce più conveniente del giorno (per i clic da Google su "offerte luce")
 def _home():
     d = DATI["luce"]; y = TIPO_Y["luce"]
@@ -771,7 +827,7 @@ def _home():
     o, m = min(((o, spesa(o, "luce", d["reg"])) for o in ok), key=lambda x: x[1])
     mesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
     mese = mesi[int(d["data_open_data"].split("-")[1]) - 1] + " " + d["data_open_data"][:4]
-    t = f"Offerte luce e gas {mese}: le più convenienti di oggi, da {n2(m)} al mese"
+    t = f"Migliori offerte luce e gas {mese}: confronto di oggi"
     ds = (f"Offerte luce e gas dagli open data ARERA: oggi la luce più conveniente è {o['v']} a {n2(m)} al mese. "
           "Spesa, quota fissa e scadenza, senza registrazione.")
     p = R / "index.html"; s = p.read_text(encoding="utf-8")
@@ -796,3 +852,166 @@ def _home():
     p.write_text(s, encoding="utf-8")
     print("home:", t)
 _home()
+
+
+# ---------- andamento dei prezzi (/andamento-prezzi/) ----------
+_MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+
+
+def _gg(d, anno=False):
+    a, m, g = d.split("-")
+    return f"{int(g)}{'°' if int(g) == 1 else ''} {_MESI[int(m) - 1]}" + (f" {a}" if anno else "")
+
+
+def _archivio():
+    """Una riga al giorno, conservata per sempre (data/storico/{c}.json tiene solo 35 giorni)."""
+    f = R / "data" / "storico" / "andamento.json"
+    a = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"nota": "Spesa mensile stimata (225 kWh, 90 Smc, senza canone RAI): e = soglia del 10% più economico, m = mediana, n = offerte. fornitori: offerta più bassa del giorno.", "luce": {}, "gas": {}, "fornitori": {}}
+    for c in ("luce", "gas"):
+        st = json.loads((R / "data" / "storico" / f"{c}.json").read_text(encoding="utf-8"))
+        for i, g in enumerate(st["giorni"]):
+            v = sorted(x[i] for x in st["v"].values() if i < len(x) and x[i] is not None)
+            if len(v) >= 300:
+                a[c][g] = {"e": v[len(v) // 10], "m": round((v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2, 2), "n": len(v)}
+        g = DATI[c]["data_open_data"]
+        for s_, _, p_ in _fatti:
+            if p_[c]:
+                a["fornitori"].setdefault(s_, {}).setdefault(c, {})[g] = round(p_[c][0][1] - (9 if c == "luce" else 0), 2)
+    f.write_text(json.dumps(a, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return a
+
+
+def _grafico(giorni, serie, etichetta):
+    """Linee in SVG statico, stesso stile dei grafici PUN e PSV. serie = [(nome, valori, colore, tratteggio)]"""
+    W, HH, P, n = 480, 220, 34, len(giorni)
+    tutti = [v for _, vv, _, _ in serie for v in vv]
+    mn, mx = min(tutti), max(tutti); marg = max(2, (mx - mn) * .15); mn, mx = int(mn - marg), int(mx + marg) + 1
+    X = lambda i: P + i * (W - P - 10) / max(1, n - 1)
+    Y = lambda v: HH - 24 - (v - mn) / (mx - mn) * (HH - 40)
+    g = "".join(f'<line x1="{P}" x2="{W - 10}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="var(--line)"/><text x="{P - 6}" y="{Y(v) + 4:.1f}" text-anchor="end" font-size="11" fill="var(--mut)">{v:.0f}</text>'
+                for v in (mn + (mx - mn) * t / 4 for t in range(5)))
+    passo = max(1, -(-n // 5))
+    g += "".join(f'<text x="{X(i):.1f}" y="{HH - 6}" text-anchor="middle" font-size="11" fill="var(--mut)">{int(giorni[i][8:])} {_MESI[int(giorni[i][5:7]) - 1][:3]}</text>' for i in range(0, n - passo // 2, passo))
+    for nome, vv, col, tr in serie:
+        g += (f'<polyline points="{" ".join(f"{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(vv))}" fill="none" stroke="{col}" stroke-width="3" stroke-linejoin="round"{tr}/>')
+    return f'<svg viewBox="0 0 {W} {HH}" role="img" aria-label="{etichetta}" style="display:block;width:100%;max-width:760px;height:auto">{g}</svg>'
+
+
+def _andamento():
+    a = _archivio()
+    data = DATI["luce"]["data_open_data"]
+    sez, frasi, tab = "", [], {}
+    for c, col, cons in (("luce", "#F5C518", "225 kWh al mese"), ("gas", "#C65B7C", "90 Smc al mese")):
+        gg = sorted(a[c])
+        e, m = [a[c][g]["e"] for g in gg], [a[c][g]["m"] for g in gg]
+        i0 = max(0, len(gg) - 31)
+        def mossa(v):
+            d = v[-1] - v[i0]
+            return "è rimasta quasi ferma" if abs(d) < .5 else f"è {'salita' if d > 0 else 'scesa'} di {n2(abs(d))} al mese"
+        chi = "Per la luce" if c == "luce" else "Per il gas"
+        a_, b_ = mossa(m), mossa(e)
+        frasi.append(f"{chi} i prezzi sono quasi fermi dal {_gg(gg[i0])}" if a_ == b_ and "ferma" in a_ else
+                     f"{chi}, dal {_gg(gg[i0])}, la spesa dell'offerta mediana {a_}, la soglia del 10% più economico {b_}")
+        sez += (f'<section class="card"><h2 class="h" style="margin:0 0 8px;font-size:22px">Offerte {c}, {cons}</h2>'
+                + _grafico(gg, [("Offerta mediana", m, "var(--ink2)", ' stroke-dasharray="7 5"'), ("10% più economico", e, col, "")], f"Spesa mensile stimata delle offerte {c} dal {_gg(gg[0], True)} al {_gg(gg[-1], True)}")
+                + f'<p class="intro" style="font-size:15px">Linea tratteggiata: offerta mediana, oggi <strong>{n2(m[-1])}</strong>. Linea continua: soglia del 10% più economico, oggi <strong>{n2(e[-1])}</strong>.</p>'
+                + f'<p class="src">Spesa in € al mese, imposte incluse{", senza canone RAI" if c == "luce" else ""}. La scala non parte da zero.</p></section>')
+        for g in (gg[::-1][:1] + gg[::-1][7::7])[:27]:
+            tab.setdefault(g, {})[c] = a[c][g]
+    righe = "".join(f'<tr><td>{_gg(g, True)}</td>' + "".join((f"<td>{n2(x[c]['e'])}</td><td>{n2(x[c]['m'])}</td><td>{n0(x[c]['n']).replace(' €', '')}</td>" if c in x else "<td>–</td><td>–</td><td>–</td>") for c in ("luce", "gas")) + "</tr>"
+                    for g, x in sorted(tab.items(), reverse=True))
+    prima = min(min(a["luce"]), min(a["gas"]))
+    corpo = testata("/andamento-prezzi/", "Andamento prezzi luce e gas: come cambiano le offerte",
+                    "Quanto costano davvero le offerte luce e gas per le famiglie, giorno per giorno: spesa mediana e offerte più economiche, calcolate su tutto il Portale Offerte ARERA.",
+                    "luce", "/img/geco-luce.svg").replace("</style>", CSS_CL + "</style>", 1)
+    corpo += (f'<main class="wrap pg"><h1 class="h">Andamento dei prezzi luce e gas</h1><p class="intro">{". ".join(frasi)}. Dati del {_gg(data, True)}.</p>{sez}'
+              f'<section class="card"><h2 class="h" style="margin:0 0 8px;font-size:22px">I valori settimana per settimana</h2><div class="scroll" tabindex="0"><table class="itab fz"><thead><tr><th>Giorno</th><th>Luce, 10% più economico</th><th>Luce, mediana</th><th>Offerte luce</th><th>Gas, 10% più economico</th><th>Gas, mediana</th><th>Offerte gas</th></tr></thead><tbody>{righe}</tbody></table></div>'
+              '<p class="src">Elaborazione di comparaoffertelucegas.it su open data ARERA, Portale Offerte. Puoi riprendere questi dati citando la pagina. Serie completa: <a href="/data/storico/andamento.json">file JSON</a>.</p></section>'
+              '<section class="card txt"><h2 class="h">Come leggere questi numeri</h2>'
+              f'<p>Dal {_gg(prima, True)} calcoliamo ogni giorno la spesa mensile di tutte le offerte per le famiglie pubblicate da ARERA, sempre con gli stessi consumi. La mediana è l\'offerta che sta esattamente a metà: metà del mercato costa meno, metà di più. La linea del 10% più economico è la soglia sotto cui si trova un\'offerta su dieci.</p>'
+              '<p>Non usiamo il prezzo minimo come indicatore perché basta una sola offerta che entra o esce dal Portale per spostarlo. Le offerte variabili sono stimate con le quotazioni dei 12 mesi successivi, quindi si muovono anche se il venditore non cambia nulla.</p>'
+              '<p>I prezzi all\'ingrosso sono in altre due pagine: <a href="/prezzo-energia-oggi/">PUN oggi</a> per l\'elettricità e <a href="/psv/">PSV</a> per il gas. Il metodo è spiegato in <a href="/come-calcoliamo/">come calcoliamo la spesa</a>.</p></section>\n')
+    scrivi("/andamento-prezzi/", corpo, "")
+_andamento()
+
+
+# ---------- metodo di calcolo (/come-calcoliamo/) ----------
+def _metodo():
+    d = DATI["luce"]; r = d["reg"]; y = 2700
+    o, m = _TUTTE["luce"][0]
+    en = o["fx"] + o["p"] * y - (o.get("s") or 0)
+    rete = r["rf"] + r["rv"] * y
+    acc = (spesa(o, "luce", r) - 9) * 12 / (1 + r["iva"]) - en - rete
+    iva = (en + rete + acc) * r["iva"]
+    tot = en + rete + acc + iva
+    riga = lambda t, v: f"<tr><th>{t}</th><td>{n2(v / 12)}</td><td>{n2(v)}</td></tr>"
+    corpo = testata("/come-calcoliamo/", "Come calcoliamo la spesa delle offerte luce e gas",
+                    "Da dove vengono i dati, quali voci entrano nella spesa stimata, quali offerte escludiamo e come guadagna il sito. Con un esempio di calcolo completo.",
+                    "luce", "/img/geco-luce.svg").replace("</style>", CSS_CL + "</style>", 1)
+    corpo += (f"""<main class="wrap pg"><h1 class="h">Come calcoliamo la spesa</h1>
+<p class="intro">Ogni offerta è ordinata per quanto spenderesti in un mese con i tuoi consumi, tasse comprese. Qui trovi le fonti, il calcolo e i suoi limiti.</p>
+<section class="card txt"><h2 class="h">Da dove vengono le offerte</h2>
+<p>Dagli open data del <a href="https://www.ilportaleofferte.it/portaleOfferte/" target="_blank" rel="noopener">Portale Offerte di ARERA</a>, dove i venditori devono pubblicare le offerte per le famiglie. Li scarichiamo due volte al giorno. I fornitori non ci mandano prezzi e non possono pagare per salire in classifica.</p></section>
+<section class="card"><h2 class="h" style="margin:0 0 8px;font-size:22px">Un esempio con i numeri di oggi</h2>
+<p class="intro"><strong>{H.escape(o["v"])}, {H.escape(o["n"])}</strong>: {n4(o["p"])} € per kWh e {n2(o["fx"] / 12)} al mese di quota fissa. Casa di residenza, 3 kW, 2.700 kWh l'anno.</p>
+<div class="scroll" tabindex="0"><table class="itab fz"><thead><tr><th>Voce</th><th>Al mese</th><th>All'anno</th></tr></thead><tbody>{riga("Energia e quota fissa del venditore" + (", sconti già tolti" if o.get("s") else ""), en)}{riga("Trasporto, contatore e oneri di sistema", rete)}{riga("Accise", acc)}{riga("IVA 10%", iva)}{riga("<strong>Totale senza canone RAI</strong>", tot)}</tbody></table></div>
+<p class="src">Con il canone RAI (9 € in ognuna delle 10 rate da gennaio a ottobre) diventano {n2(m)} al mese. Dati del {"/".join(reversed(d["data_open_data"].split("-")))}.</p></section>
+<section class="card txt"><h2 class="h">Prezzo fisso e prezzo variabile</h2>
+<p>Per le offerte a prezzo fisso usiamo il prezzo della scheda. Per le variabili il prezzo futuro non lo conosce nessuno: lo stimiamo con le quotazioni di PUN e PSV per i prossimi 12 mesi, più lo spread del venditore. Se il mercato si muove, la spesa reale sarà diversa.</p></section>
+<section class="card txt"><h2 class="h">Quali offerte non trovi</h2>
+<p>Togliamo dalla classifica le offerte riservate a chi è già cliente, a soci o a convenzioni, quelle con un limite di consumo che non rispetti e quelle la cui scheda non ha i dati per calcolare la spesa.</p>
+<p>Il filtro "Solo fornitori certificati", acceso all'apertura del comparatore, mostra una selezione di marchi tra i più conosciuti, fatta da noi. Non è una certificazione di ARERA e non è un giudizio sugli altri: se lo togli vedi tutto il mercato.</p></section>
+<section class="card txt"><h2 class="h">Come guadagna il sito</h2>
+<p>Alcuni link verso i fornitori sono di affiliazione: se attivi un'offerta il sito può ricevere una commissione, e per te il prezzo non cambia. L'ordine dipende solo dalla spesa stimata. Non chiediamo il numero di telefono e non vendiamo contatti.</p></section>
+<section class="card txt"><h2 class="h">Hai trovato un errore?</h2>
+<p>Scrivi a <a href="mailto:info@comparaoffertelucegas.it">info@comparaoffertelucegas.it</a> con il nome dell'offerta. Prima di firmare controlla sempre le condizioni sul sito del fornitore: la stima non sostituisce il contratto.</p></section>
+""")
+    scrivi("/come-calcoliamo/", corpo, "")
+_metodo()
+
+
+# ---------- valori in HTML statico su PUN, PSV e luce + gas (per chi legge senza JavaScript) ----------
+def _statici():
+    def metti(pag, testo):
+        p = R / pag / "index.html"; s = p.read_text(encoding="utf-8")
+        s = re.sub(r'\n<p class="oggi"[^>]*>.*?</p>', "", s, flags=re.S)
+        s = re.sub(r"(<main class=\"wrap pg\">\s*<h1[^>]*>.*?</h1>)", lambda mm: mm.group(1) + '\n<p class="oggi" style="font-size:16.5px;line-height:1.55;color:var(--ink2);max-width:72ch;margin:6px 0 16px">' + testo + "</p>", s, count=1, flags=re.S)
+        p.write_text(s, encoding="utf-8")
+    nm = lambda m: f"{_MESI[int(m[5:7]) - 1]} {m[:4]}"
+    el = json.loads((R / "data" / "elettricita.json").read_text(encoding="utf-8"))["serie"]
+    ind = json.loads((R / "data" / "indici.json").read_text(encoding="utf-8"))["serie"]
+    oggi_ = _dt.datetime.now(ZoneInfo("Europe/Rome")).date().isoformat()
+    x = [g for g in el if g["d"] <= oggi_][-1]
+    mm = [g["v"] for g in el if g["d"][:7] == x["d"][:7] and g["d"] <= x["d"]]
+    metti("prezzo-energia-oggi", f"Il {_gg(x['d'], True)} l'elettricità all'ingrosso costa in media <strong>{n4(x['v'])} €/kWh</strong> nella zona Nord, con un minimo orario di {n4(x['min'])} e un massimo di {n4(x['max'])}. La media di {nm(x['d'])} finora è {n4(sum(mm) / len(mm))} €/kWh; a {nm(ind[-1]['m'])} il PUN era {n4(ind[-1]['pun'])}.")
+    u, v = ind[-1], ind[-2]
+    dp = (u["psv"] / v["psv"] - 1) * 100
+    metti("psv", f"A {nm(u['m'])} il gas all'ingrosso è costato in media <strong>{n4(u['psv'])} €/Smc</strong>, il {abs(dp):.0f}% {'in più' if dp > 0 else 'in meno'} di {nm(v['m'])}. È l'ultimo mese pubblicato da ARERA.")
+from zoneinfo import ZoneInfo
+_statici()
+
+
+# ---------- sitemap: la data cambia solo se cambia il contenuto (offerte o testi, non i centesimi) ----------
+def _sitemap():
+    import hashlib
+    f = R / "data" / "storico" / "pagine.json"
+    vecchi = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    sm = (R / "sitemap.xml").read_text(encoding="utf-8")
+    urls = re.findall(r"<loc>" + re.escape(BASE) + r"([^<]*)</loc>", sm)
+    urls += [u for u in ("/andamento-prezzi/", "/come-calcoliamo/") if u not in urls]
+    oggi_, nuovi, righe = _dt.date.today().isoformat(), {}, ""
+    for u in urls:
+        p = R / u.strip("/") / "index.html"
+        if not p.exists() or u in _vuoti:
+            continue
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"<(script|style|svg)\b.*?</\1>", "", t[t.index("<main"):t.index("</main>")], flags=re.S)
+        t = re.sub(r"\s+", " ", re.sub(r"[\d.,]+|" + "|".join(_MESI), "", re.sub(r"<[^>]+>", " ", t)))
+        h = hashlib.md5(t.encode()).hexdigest()[:12]
+        v = vecchi.get(u)
+        nuovi[u] = v if v and v[0] == h else [h, oggi_]
+        righe += f"  <url><loc>{BASE}{u}</loc><lastmod>{nuovi[u][1]}</lastmod></url>\n"
+    (R / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + righe + "</urlset>\n", encoding="utf-8")
+    f.write_text(json.dumps(nuovi, indent=0), encoding="utf-8")
+    print("sitemap:", len(nuovi), "pagine,", sum(v[1] == oggi_ for v in nuovi.values()), "aggiornate oggi")
+_sitemap()

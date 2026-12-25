@@ -170,6 +170,7 @@ footer .wrap{padding-top:18px;padding-bottom:18px;display:flex;flex-wrap:wrap;ga
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo .geco{filter:none}:root:not([data-theme=light]) .logo .geco:not(.dk){display:none!important}:root:not([data-theme=light]) .logo .geco.dk{display:block!important}:root:not([data-theme=light]) .logo .geco.dk.ic-flame{display:none!important}:root[data-c=gas]:not([data-theme=light]) .logo .geco.dk.ic-flame{display:block!important}:root[data-c=gas]:not([data-theme=light]) .logo .geco.dk.ic-bolt{display:none!important}}
 :root[data-theme=dark] .logo .geco{filter:none}:root[data-theme=dark] .logo .geco:not(.dk){display:none!important}:root[data-theme=dark] .logo .geco.dk{display:block!important}:root[data-theme=dark] .logo .geco.dk.ic-flame{display:none!important}:root[data-c=gas][data-theme=dark] .logo .geco.dk.ic-flame{display:block!important}:root[data-c=gas][data-theme=dark] .logo .geco.dk.ic-bolt{display:none!important}
 html,button,a,input,select,label{touch-action:manipulation}
+@media (max-width:700px){main.pg>h1,main.pg>.intro,main.pg>.oggi{padding:0 16px}main.pg>.cta1{margin-left:16px}}
 </style>
 <style>
 .pg{padding:28px 0 64px;display:flex;flex-direction:column;gap:18px}
@@ -192,6 +193,7 @@ html,button,a,input,select,label{touch-action:manipulation}
 </div></header>
 <main class="wrap pg">
 <h1 class="h">PUN oggi</h1>
+<p class="oggi" style="font-size:16.5px;line-height:1.55;color:var(--ink2);max-width:72ch;margin:6px 0 16px">Il 25 dicembre 2026 l'elettricità all'ingrosso costa in media <strong>0,1759 €/kWh</strong> nella zona Nord, con un minimo orario di 0,1395 e un massimo di 0,1990. La media di dicembre 2026 finora è 0,2298 €/kWh; a novembre 2026 il PUN era 0,2547.</p>
 <section class="kpi">
 <div class="card"><div class="l" id="l1">Oggi</div><div class="v" id="v1">—</div><div class="s">€/kWh, media del giorno</div></div>
 <div class="card"><div class="l" id="l2">Domani</div><div class="v" id="v2">—</div><div class="s" id="s2">€/kWh</div></div>
@@ -211,6 +213,10 @@ html,button,a,input,select,label{touch-action:manipulation}
 <a href="/offerte-luce-prezzo-fisso/">Luce prezzo fisso</a>
 <a href="/offerte-gas-prezzo-fisso/">Gas prezzo fisso</a>
 <a href="/prezzo-energia-oggi/">PUN oggi</a>
+<a href="/costo-kwh/">Costo kWh</a>
+<a href="/calcolo-bolletta-luce/">Calcolo bolletta</a>
+<a href="/andamento-prezzi/">Andamento prezzi</a>
+<a href="/come-calcoliamo/">Come calcoliamo</a>
 <a href="/privacy/">Privacy e note legali</a><p class="aff-note" style="flex-basis:100%;margin:8px 0 0;font-size:13px;opacity:.8">Alcuni link ai fornitori sono di affiliazione: se attivi un'offerta il sito può ricevere una commissione, senza costi per te. La classifica non cambia.</p></div></footer>
 <script>
 (function(){

@@ -1,9 +1,12 @@
 """Avvisa Bing e gli altri motori IndexNow che le pagine sono cambiate (gratis, senza account)."""
-import json, re, urllib.request
+import datetime as dt, json, re, urllib.request
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 KEY = "d58d4fe82f9245001e2fbbe4f970f98a"
-urls = re.findall(r"<loc>([^<]+)</loc>", (R / "sitemap.xml").read_text(encoding="utf-8"))
+oggi = dt.date.today().isoformat()  # solo le pagine cambiate oggi
+urls = [u for u, d in re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", (R / "sitemap.xml").read_text(encoding="utf-8")) if d == oggi]
+if not urls:
+    raise SystemExit(print("IndexNow: nessuna pagina cambiata"))
 body = json.dumps({"host": "comparaoffertelucegas.it", "key": KEY,
                    "keyLocation": f"https://comparaoffertelucegas.it/{KEY}.txt", "urlList": urls}).encode()
 req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
