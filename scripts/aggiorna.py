@@ -56,6 +56,38 @@ def riservata(o: dict) -> bool:
         lista = []
     return nome.lower() in {x.lower() for x in lista}
 
+# Offerte valide solo per chi compra anche altro (polizza, caldaia, fibra, climatizzatore...): il venditore lo scrive
+# nella descrizione, nelle condizioni, negli sconti o nei servizi. I servizi inclusi, in omaggio o facoltativi non contano.
+_PROD = r"(?:poliz|assicuraz|assicurativ|caldai|climatizz|fotovolt|pompa di calore|smart ?tv|bike|connettivit|fibra|telefonia|\bmobile\b|installazion)"
+_Q = r"(?:[^.]|\.(?=\S))"  # resta nella stessa frase, ma "E.ON" non la chiude
+_CHI = r"(?:riservat|dedicat|rivolt|destinat|per i soli|per soli)"
+VINCOLO_RE = re.compile(
+    _CHI + _Q + r"{0,140}(?:acquist|sottoscriv|aderi|attiv)" + _Q + r"{0,110}" + _PROD
+    + r"|" + _CHI + _Q + r"{0,160}acquistano (?:anche )?(?:il|i|uno dei)(?: seguenti)? prodott"
+    + r"|prevede l.acquisto " + _Q + r"{0,60}" + _PROD
+    + r"|contratto di acquisto di uno dei prodotti"
+    + r"|solo caso in cui il cliente stipuli in abbinamento"
+    + r"|subordinata alla condizione che sia gi" + _Q + r"{0,6}attivo un prodotto"
+    + r"|congiuntamente all.acquisto"
+    + r"|offerta riservata ai soci"
+    + r"|solo se abbinat" + _Q + r"{0,30}acquist"
+    + r"|onere per polizza", re.I)
+
+
+def vincolata(o: dict) -> str | None:
+    """Testo che lega l'offerta a un altro acquisto, oppure None."""
+    testi = [o.get("descrizione")]
+    for chiave in ("condizioni", "sconti", "servizi_aggiuntivi", "servizi"):
+        for x in o.get(chiave) or []:
+            if isinstance(x, dict):
+                testi += [x.get("descrizione"), x.get("dettaglio")]
+    for t in testi:
+        m = VINCOLO_RE.search(re.sub(r"\s+", " ", t or ""))
+        if m:
+            return m.group(0)
+    return None
+
+
 NUM_ANNI = {"due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10}
 
 
@@ -192,7 +224,7 @@ def genera(archivio: Archivio, commodity: str, cambio: dict) -> dict:
     oggi = dt.date.today().isoformat()
     pmax = 1.0 if commodity == "luce" else 3.0
     for o in offerte:
-        if o.get("sottoscrivibile_singolarmente") is False or riservata(o):
+        if o.get("sottoscrivibile_singolarmente") is False or riservata(o) or vincolata(o):
             continue
         o = senza_doppioni(o)
         sa = costi.stima(o, a, parametri, valori, riferimento)
@@ -325,7 +357,7 @@ def genera_dual(archivio: Archivio) -> dict:
         if len(parti) < 2:
             continue
         chiave = (d["piva"], d["codice"])
-        if chiave in visti or riservata(d):
+        if chiave in visti or riservata(d) or vincolata(d):
             continue
         visti.add(chiave)
         pen, pen_testo = penale(d)
