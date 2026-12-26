@@ -1,7 +1,7 @@
 {
 "/": [
-"5f5b0f738894",
-"2026-12-25"
+"6a5fa6958bff",
+"2026-12-26"
 ],
 "/prezzo-energia-oggi/": [
 "3d1dd3fbdb9b",
@@ -20,16 +20,16 @@
 "2026-12-25"
 ],
 "/offerte-luce-prezzo-fisso/": [
-"6310774ac958",
-"2026-12-25"
+"b0922459b1df",
+"2026-12-26"
 ],
 "/offerte-luce-variabili/": [
-"18d04bbd74ba",
+"7ddbaaf35e61",
 "2026-12-26"
 ],
 "/offerte-luce-senza-penale/": [
-"6c04cc01da40",
-"2026-12-25"
+"de2dd809f590",
+"2026-12-26"
 ],
 "/offerte-luce-energia-verde/": [
 "74e15633f22f",
@@ -40,16 +40,16 @@
 "2026-12-26"
 ],
 "/offerte-gas-prezzo-fisso/": [
-"4fb403ef7344",
-"2026-12-25"
+"7f9488bf8e9e",
+"2026-12-26"
 ],
 "/offerte-gas-variabili/": [
 "128b014a4b18",
 "2026-12-25"
 ],
 "/offerte-gas-senza-penale/": [
-"73eca464e8b5",
-"2026-12-25"
+"d0bf56031afb",
+"2026-12-26"
 ],
 "/offerte-gas-placet/": [
 "88643d92b0b7",
@@ -60,8 +60,8 @@
 "2026-12-25"
 ],
 "/fornitori/": [
-"f7d64688e17d",
-"2026-12-25"
+"dd47886ad49f",
+"2026-12-26"
 ],
 "/offerte-octopus-energy/": [
 "bb7f023d5203",
@@ -72,19 +72,19 @@
 "2026-12-25"
 ],
 "/offerte-eni-plenitude/": [
-"048235f4c7ae",
+"2f4c1a3600cf",
 "2026-12-26"
 ],
 "/offerte-a2a/": [
-"39e05b2acd97",
-"2026-12-25"
+"54d9d32eb0c2",
+"2026-12-26"
 ],
 "/offerte-edison/": [
 "71f82cce77ac",
 "2026-12-25"
 ],
 "/offerte-iren/": [
-"1b27c4a558ed",
+"71803d7411be",
 "2026-12-26"
 ],
 "/offerte-sorgenia/": [
@@ -92,8 +92,8 @@
 "2026-12-25"
 ],
 "/offerte-eon/": [
-"9ab4869e2d96",
-"2026-12-25"
+"276fd6835eb4",
+"2026-12-26"
 ],
 "/offerte-engie/": [
 "3c190033dabb",
@@ -132,12 +132,12 @@
 "2026-12-25"
 ],
 "/offerte-poste-energia/": [
-"dcd8e889b3e6",
-"2026-12-25"
+"8b5527cf9c78",
+"2026-12-26"
 ],
 "/offerte-wind-tre-luce-gas/": [
-"1241381bfadf",
-"2026-12-25"
+"f3bad16a045f",
+"2026-12-26"
 ],
 "/offerte-fastweb-energia/": [
 "bed4280a596e",
