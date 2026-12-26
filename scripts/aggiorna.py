@@ -58,11 +58,18 @@ def riservata(o: dict) -> bool:
 
 # Offerte valide solo per chi compra anche altro (polizza, caldaia, fibra, climatizzatore...): il venditore lo scrive
 # nella descrizione, nelle condizioni, negli sconti o nei servizi. I servizi inclusi, in omaggio o facoltativi non contano.
-_PROD = r"(?:prodott|poliz|assicuraz|caldai|climatizz|fotovolt|impiant|pompa|smart ?tv|bike|connettivit|fibra|internet|telefon|mobile|sim\b|installazion)"
+_PROD = r"(?:poliz|assicuraz|assicurativ|caldai|climatizz|fotovolt|pompa di calore|smart ?tv|bike|connettivit|fibra|telefonia|\bmobile\b|installazion)"
+_Q = r"(?:[^.]|\.(?=\S))"  # resta nella stessa frase, ma "E.ON" non la chiude
+_CHI = r"(?:riservat|dedicat|rivolt|destinat|per i soli|per soli)"
 VINCOLO_RE = re.compile(
-    r"(?:riservat|dedicat|rivolt|destinat|valid|sol[oi] (?:client|se)|per i soli)[^.]{0,140}(?:acquist|sottoscriv|aderi|attiv|abbinat|titolar)[^.]{0,90}" + _PROD
-    + r"|prevede l.acquisto[^.]{0,60}" + _PROD
+    _CHI + _Q + r"{0,140}(?:acquist|sottoscriv|aderi|attiv)" + _Q + r"{0,110}" + _PROD
+    + r"|" + _CHI + _Q + r"{0,160}acquistano (?:anche )?(?:il|i|uno dei)(?: seguenti)? prodott"
+    + r"|prevede l.acquisto " + _Q + r"{0,60}" + _PROD
     + r"|contratto di acquisto di uno dei prodotti"
+    + r"|solo caso in cui il cliente stipuli in abbinamento"
+    + r"|subordinata alla condizione che sia gi" + _Q + r"{0,6}attivo un prodotto"
+    + r"|offerta riservata ai soci"
+    + r"|solo se abbinat" + _Q + r"{0,30}acquist"
     + r"|onere per polizza", re.I)
 
 
