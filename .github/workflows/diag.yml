@@ -17,4 +17,5 @@ jobs:
           path: grezzi
           key: po-grezzi-diag
           restore-keys: po-grezzi-
+      - run: pip install -q "git+https://github.com/marcopa84/PortaleOfferteEnergiaMCP"
       - run: python diag.py
