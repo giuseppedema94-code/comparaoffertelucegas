@@ -56,6 +56,30 @@ def riservata(o: dict) -> bool:
         lista = []
     return nome.lower() in {x.lower() for x in lista}
 
+# Offerte valide solo per chi compra anche altro (polizza, caldaia, fibra, climatizzatore...): il venditore lo scrive
+# nella descrizione, nelle condizioni, negli sconti o nei servizi. I servizi inclusi, in omaggio o facoltativi non contano.
+_PROD = r"(?:prodott|poliz|assicuraz|caldai|climatizz|fotovolt|impiant|pompa|smart ?tv|bike|connettivit|fibra|internet|telefon|mobile|sim\b|installazion)"
+VINCOLO_RE = re.compile(
+    r"(?:riservat|dedicat|rivolt|destinat|valid|sol[oi] (?:client|se)|per i soli)[^.]{0,140}(?:acquist|sottoscriv|aderi|attiv|abbinat|titolar)[^.]{0,90}" + _PROD
+    + r"|prevede l.acquisto[^.]{0,60}" + _PROD
+    + r"|contratto di acquisto di uno dei prodotti"
+    + r"|onere per polizza", re.I)
+
+
+def vincolata(o: dict) -> str | None:
+    """Testo che lega l'offerta a un altro acquisto, oppure None."""
+    testi = [o.get("descrizione")]
+    for chiave in ("condizioni", "sconti", "servizi_aggiuntivi", "servizi"):
+        for x in o.get(chiave) or []:
+            if isinstance(x, dict):
+                testi += [x.get("descrizione"), x.get("dettaglio")]
+    for t in testi:
+        m = VINCOLO_RE.search(re.sub(r"\s+", " ", t or ""))
+        if m:
+            return m.group(0)
+    return None
+
+
 NUM_ANNI = {"due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10}
 
 
@@ -192,7 +216,7 @@ def genera(archivio: Archivio, commodity: str, cambio: dict) -> dict:
     oggi = dt.date.today().isoformat()
     pmax = 1.0 if commodity == "luce" else 3.0
     for o in offerte:
-        if o.get("sottoscrivibile_singolarmente") is False or riservata(o):
+        if o.get("sottoscrivibile_singolarmente") is False or riservata(o) or vincolata(o):
             continue
         o = senza_doppioni(o)
         sa = costi.stima(o, a, parametri, valori, riferimento)
@@ -325,7 +349,7 @@ def genera_dual(archivio: Archivio) -> dict:
         if len(parti) < 2:
             continue
         chiave = (d["piva"], d["codice"])
-        if chiave in visti or riservata(d):
+        if chiave in visti or riservata(d) or vincolata(d):
             continue
         visti.add(chiave)
         pen, pen_testo = penale(d)
