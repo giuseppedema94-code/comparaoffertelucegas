@@ -842,12 +842,12 @@ def _home():
     gas = ""
     if okg:
         og, mg = min(((x, spesa(x, "gas", dg["reg"])) for x in okg), key=lambda x: x[1])
-        gas = f" Per il gas la più economica è <strong>{H.escape(og['v'])}</strong> a {n2(mg)} al mese."
+        gas = f", gas {n2(mg)} al mese con {H.escape(og['v'])}"
     gg = d["data_open_data"].split("-")
     mig = lambda v: f"{v:,}".replace(",", ".")
-    br = (f"Oggi, {gg[2]}/{gg[1]}/{gg[0]}, l'offerta luce più economica è <strong>{H.escape(o['v'])}</strong> "
-          f"a {n2(m)} al mese.{gas} Confrontiamo {mig(len(ok) + len(okg))} offerte dagli open data ARERA, "
-          f"con spesa stimata su {mig(TIPO_Y['luce'])} kWh e {mig(TIPO_Y['gas'])} Smc l'anno, tasse incluse.")
+    giorno = f"{int(gg[2])}{'°' if int(gg[2]) == 1 else ''} {mese}"
+    br = (f"Prezzi più bassi del {giorno}: luce {n2(m)} al mese con {H.escape(o['v'])}{gas}. "
+          f"Calcolo su {mig(TIPO_Y['luce'])} kWh e {mig(TIPO_Y['gas'])} Smc l'anno, tasse e canone RAI compresi.")
     s = re.sub(r'(<p class="breve" id="breve">).*?(</p>)', lambda mm: mm.group(1) + br + mm.group(2), s, count=1)
     p.write_text(s, encoding="utf-8")
     print("home:", t)
