@@ -1,7 +1,7 @@
 {
 "/": [
-"6a5fa6958bff",
-"2026-12-26"
+"4e533daab446",
+"2026-12-30"
 ],
 "/prezzo-energia-oggi/": [
 "3d1dd3fbdb9b",
@@ -20,36 +20,36 @@
 "2026-12-25"
 ],
 "/offerte-luce-prezzo-fisso/": [
-"84407b03015a",
-"2026-12-29"
+"02b166609593",
+"2026-12-30"
 ],
 "/offerte-luce-variabili/": [
 "66a6f929ddea",
 "2026-12-29"
 ],
 "/offerte-luce-senza-penale/": [
-"df5a07d927d9",
-"2026-12-29"
+"a0da66af8e5d",
+"2026-12-30"
 ],
 "/offerte-luce-energia-verde/": [
-"74e15633f22f",
-"2026-12-25"
+"2c982d241310",
+"2026-12-30"
 ],
 "/offerte-luce-placet/": [
 "0f64a7b7f93f",
 "2026-12-29"
 ],
 "/offerte-gas-prezzo-fisso/": [
-"d8b5afc8ec7d",
-"2026-12-29"
+"0a73c67531b1",
+"2026-12-30"
 ],
 "/offerte-gas-variabili/": [
-"fa521b44df18",
-"2026-12-29"
+"128b014a4b18",
+"2026-12-30"
 ],
 "/offerte-gas-senza-penale/": [
-"c5c74d4edcd6",
-"2026-12-29"
+"6ce18a01b1fc",
+"2026-12-30"
 ],
 "/offerte-gas-placet/": [
 "88643d92b0b7",
@@ -64,8 +64,8 @@
 "2026-12-29"
 ],
 "/offerte-octopus-energy/": [
-"bb7f023d5203",
-"2026-12-25"
+"551cd0272fbc",
+"2026-12-30"
 ],
 "/offerte-enel/": [
 "78a5cb38d5a3",
@@ -84,8 +84,8 @@
 "2026-12-25"
 ],
 "/offerte-iren/": [
-"3c250106de3a",
-"2026-12-29"
+"dd317495a0f7",
+"2026-12-30"
 ],
 "/offerte-sorgenia/": [
 "f2b528728e5b",
@@ -104,24 +104,24 @@
 "2026-12-25"
 ],
 "/offerte-illumia/": [
-"7f3793eb039c",
-"2026-12-29"
+"fc48c9e3531d",
+"2026-12-30"
 ],
 "/offerte-optima/": [
-"4f3812364052",
-"2026-12-29"
+"7d34067510cb",
+"2026-12-30"
 ],
 "/offerte-alperia/": [
 "a1e9843e199d",
 "2026-12-25"
 ],
 "/offerte-sinergas/": [
-"8d0125e15e06",
-"2026-12-29"
+"a69ece93510c",
+"2026-12-30"
 ],
 "/offerte-lifegate-energy/": [
-"51b4e816ff0e",
-"2026-12-29"
+"69a683a019bd",
+"2026-12-30"
 ],
 "/offerte-nen/": [
 "b049f0fa6202",
@@ -160,8 +160,8 @@
 "2026-12-25"
 ],
 "/costo-kwh/": [
-"3642f558a1d0",
-"2026-12-25"
+"81832f8c3f5e",
+"2026-12-30"
 ],
 "/consumo-elettrodomestici/": [
 "5a208a2d1f7f",
@@ -172,11 +172,11 @@
 "2026-12-25"
 ],
 "/andamento-prezzi/": [
-"fb6322e69139",
-"2026-12-29"
+"fe3cb1d601d3",
+"2026-12-30"
 ],
 "/come-calcoliamo/": [
-"e071fb298202",
-"2026-12-25"
+"920ff94f105e",
+"2026-12-30"
 ]
 }
