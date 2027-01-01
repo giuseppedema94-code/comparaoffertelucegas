@@ -1,7 +1,7 @@
 {
 "/": [
-"c93327bbb97f",
-"2026-12-31"
+"aa9043fc7d10",
+"2027-01-01"
 ],
 "/prezzo-energia-oggi/": [
 "3d1dd3fbdb9b",
@@ -20,140 +20,128 @@
 "2026-12-25"
 ],
 "/offerte-luce-prezzo-fisso/": [
-"4971c62bc8c3",
-"2026-12-31"
+"4e07ae02e20c",
+"2027-01-01"
 ],
 "/offerte-luce-variabili/": [
-"66a6f929ddea",
-"2026-12-31"
+"6ea749fabe66",
+"2027-01-01"
 ],
 "/offerte-luce-senza-penale/": [
-"f4abc2a81869",
-"2026-12-31"
+"66a6039a9633",
+"2027-01-01"
 ],
 "/offerte-luce-energia-verde/": [
 "2c982d241310",
 "2026-12-30"
 ],
 "/offerte-luce-placet/": [
-"0f64a7b7f93f",
-"2026-12-31"
+"3d526f2b9a60",
+"2027-01-01"
 ],
 "/offerte-gas-prezzo-fisso/": [
-"20d26f2bd451",
-"2026-12-31"
+"e7492433301d",
+"2027-01-01"
 ],
 "/offerte-gas-variabili/": [
-"003eeb2f523a",
-"2026-12-31"
+"7a39a85fbba0",
+"2027-01-01"
 ],
 "/offerte-gas-senza-penale/": [
-"be5f303f9e6f",
-"2026-12-31"
+"3dd505aa6733",
+"2027-01-01"
 ],
 "/offerte-gas-placet/": [
-"88643d92b0b7",
-"2026-12-31"
+"97f1695c13dd",
+"2027-01-01"
 ],
 "/privacy/": [
 "88344e1bbc3d",
 "2026-12-25"
 ],
 "/fornitori/": [
-"741f2e506bec",
-"2026-12-29"
+"de26a485e4d7",
+"2027-01-01"
 ],
 "/offerte-octopus-energy/": [
-"b92a6867b407",
-"2026-12-31"
+"cc9277dee4bb",
+"2027-01-01"
 ],
 "/offerte-enel/": [
-"78a5cb38d5a3",
-"2026-12-25"
+"a486221db0e9",
+"2027-01-01"
 ],
 "/offerte-eni-plenitude/": [
-"2f4c1a3600cf",
-"2026-12-26"
+"cc88bb7d3418",
+"2027-01-01"
 ],
 "/offerte-a2a/": [
-"54d9d32eb0c2",
-"2026-12-26"
+"0fb243e7c77b",
+"2027-01-01"
 ],
 "/offerte-edison/": [
-"71f82cce77ac",
-"2026-12-25"
+"58f751604f4c",
+"2027-01-01"
 ],
 "/offerte-iren/": [
-"a1ee64c8da39",
-"2026-12-31"
+"6533e74026eb",
+"2027-01-01"
 ],
 "/offerte-sorgenia/": [
-"f2b528728e5b",
-"2026-12-25"
+"cb6febb233fd",
+"2027-01-01"
 ],
 "/offerte-eon/": [
-"276fd6835eb4",
-"2026-12-26"
+"40a72a5a7db5",
+"2027-01-01"
 ],
 "/offerte-engie/": [
-"3c190033dabb",
-"2026-12-25"
+"321a6f8b4c9b",
+"2027-01-01"
 ],
 "/offerte-pulsee/": [
-"a74ebba6f119",
-"2026-12-25"
+"467dbce9c880",
+"2027-01-01"
 ],
 "/offerte-illumia/": [
-"1c0686816f34",
-"2026-12-31"
-],
-"/offerte-optima/": [
-"4f3812364052",
-"2026-12-31"
+"293c42fde6de",
+"2027-01-01"
 ],
 "/offerte-alperia/": [
-"a1e9843e199d",
-"2026-12-25"
+"00abdfe63607",
+"2027-01-01"
 ],
 "/offerte-sinergas/": [
-"a69ece93510c",
-"2026-12-30"
+"917ea23429be",
+"2027-01-01"
 ],
 "/offerte-lifegate-energy/": [
-"77f8b7b7630b",
-"2026-12-31"
+"a5f278e98630",
+"2027-01-01"
 ],
 "/offerte-nen/": [
-"b049f0fa6202",
-"2026-12-25"
+"a88a8d7b5a79",
+"2027-01-01"
 ],
 "/offerte-estra/": [
-"72b1a800edd0",
-"2026-12-25"
+"51299888a256",
+"2027-01-01"
 ],
 "/offerte-poste-energia/": [
-"8b5527cf9c78",
-"2026-12-26"
+"01cf912d473e",
+"2027-01-01"
 ],
 "/offerte-wind-tre-luce-gas/": [
-"f3bad16a045f",
-"2026-12-26"
+"ce563444eef6",
+"2027-01-01"
 ],
 "/offerte-fastweb-energia/": [
-"bed4280a596e",
-"2026-12-25"
-],
-"/offerte-audax/": [
-"a023dedf1398",
-"2026-12-25"
+"e09ce667551d",
+"2027-01-01"
 ],
 "/offerte-cva-energie/": [
-"b1a38f79f484",
-"2026-12-25"
-],
-"/offerte-enostra/": [
-"2423664a139e",
-"2026-12-28"
+"3504dd2297f7",
+"2027-01-01"
 ],
 "/potenza-contatore/": [
 "ee38cf10bab5",
@@ -172,8 +160,8 @@
 "2026-12-25"
 ],
 "/andamento-prezzi/": [
-"72d308f686ff",
-"2026-12-31"
+"b16cf0cfe987",
+"2027-01-01"
 ],
 "/come-calcoliamo/": [
 "920ff94f105e",
